@@ -1,0 +1,114 @@
+import React, { useState } from "react";
+import "../styles.css";
+import MovieCard from "./MovieCard";
+
+export default function MoviesGrid({ movies, watchList, toggleWatchList }) {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const [genre, setGenre] = useState("All Genres");
+  const [rating, setRating] = useState("All");
+
+  // الذي سيضبط الحالة هناhandelSearchChangeكلما كتبنا شي في حقل لاادخال سيقوم باستدعاء
+  const handelSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
+  const handelGenreChange = (e) => {
+    setGenre(e.target.value);
+  };
+  const handelRatingChange = (e) => {
+    setRating(e.target.value);
+  };
+
+  const matchesGenre = (movie, genre) => {
+    return (
+      genre === "All Genres" ||
+      movie.genre.toLowerCase() === genre.toLowerCase()
+    );
+  };
+  const matchesSearchTarm = (movie, searchTerm) => {
+    return movie.title.toLowerCase().includes(searchTerm.toLowerCase());
+  };
+  const matchesRating = (movie, rating) => {
+    switch (rating) {
+      case "All":
+        return true;
+      case "Good":
+        return movie.rating >= 8;
+      case "Ok":
+        return movie.rating >= 5 && movie.rating < 8;
+      case "Bad":
+        return movie.rating > 5;
+
+      default:
+        return false;
+    }
+  };
+  // ياخذ المصفوفة الجديدة ويقوم بالتصفية
+  const filteredMovies = movies.filter(
+    (movie) =>
+      matchesGenre(movie, genre) &&
+      matchesRating(movie, rating) &&
+      matchesSearchTarm(movie, searchTerm)
+  );
+
+  return (
+    <div>
+      <input
+        className="search-input"
+        type="text"
+        placeholder="search movies ..."
+        value={searchTerm}
+        onChange={handelSearchChange} //ربطناها بالحدث
+      />
+
+      <div className="filter-bar">
+        <div className="filter-slot">
+          <label>Genre</label>
+          <select
+            className="filter-dropdown"
+            value={genre}
+            onChange={handelGenreChange}
+          >
+            <option>All Genres</option>
+            <option>Drama</option>
+            <option>Action</option>
+            <option>Fantasy</option>
+            <option>Horror</option>
+          </select>
+        </div>
+
+        <div className="filter-slot">
+          <label>Rating</label>
+          <select
+            className="filter-dropdown"
+            value={rating}
+            onChange={handelRatingChange}
+          >
+            <option>All</option>
+            <option>Good</option>
+            <option>Ok</option>
+            <option>Bad</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="movies-grid">
+        {filteredMovies.map(
+          (
+            movie //ياخذ الافلام التي تم تصفيتها
+          ) => (
+            <MovieCard
+              movie={movie}
+              key={movie.id}
+              toggleWatchList={toggleWatchList}
+              isWatchListed={watchList.includes(movie.id)} //includes(movie.id) → إذا كان هذا الرقم موجود في المصفوفة true بترجع
+            ></MovieCard> // (عرض معلومات عن فيلم واحد (صورة, العنوان, زر إضافة للمفضلة
+            //إذا isWatchListed = true → يطلع زر "Remove".
+            // إذا false → يطلع زر "Add".
+          )
+        )}
+      </div>
+    </div>
+  );
+}
